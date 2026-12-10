@@ -1,0 +1,32 @@
+﻿KIT PARA ARMAR ListadoSenales.exe
+=================================
+
+Esto se hace UNA sola vez, en UNA compu con Windows 10 u 11 e internet.
+Después se reparte el .zip que sale y nadie más instala nada.
+
+1. Descomprimí este kit en una carpeta (por ejemplo C:\ListadoSenales_kit).
+   Evitá carpetas sincronizadas con OneDrive.
+2. Doble clic en ARMAR_EXE.bat
+   - Si Windows muestra "Windows protegió su PC": Más información -> Ejecutar de todas formas.
+   - Puede pedir permiso de administrador (para instalar Tesseract, el lector de PDF).
+   - Tarda entre 5 y 15 minutos la primera vez.
+3. Al terminar se abre la carpeta con ListadoSenales.zip (unos 150-250 MB).
+   Eso es lo que se reparte: se descomprime y se abre ListadoSenales.exe.
+
+Qué hace ARMAR_EXE.bat, en orden:
+  1. Busca Python; si no está, instala Python 3.12 (winget).
+  2. Crea un entorno aparte (.venv) e instala las librerías (PyInstaller, openpyxl, PyMuPDF, OpenCV, pytesseract,
+     pdfplumber y pypdfium2 para los esquemas funcionales).
+     Corre la autoprueba del programa: si la version nueva tiene un error, avisa y no arma el .exe.
+  3. Busca Tesseract OCR; si no está, lo instala (UB Mannheim) y le agrega el idioma español.
+  4. Arma el programa con PyInstaller.
+  5. Le pone adentro Tesseract en español, reglas.xlsx y el LEEME, y prueba que el .exe arranque.
+  6. Lo comprime en ListadoSenales.zip.
+
+Si algo falla, la ventana dice en qué paso fue: mandá una captura.
+
+Cuando haya una versión nueva del programa (ListadoSenales.py y funcionales.py), se reemplazan esos
+archivos en esta carpeta y se vuelve a correr ARMAR_EXE.bat (la segunda vez es mucho más rápido).
+funcionales.py tiene que estar en la misma carpeta que ListadoSenales.py.
+icono.ico es el ícono del programa (si no está, el .exe sale con el ícono de Python).
+Los cambios de reglas NO necesitan esto: se editan en reglas.xlsx al lado del .exe.

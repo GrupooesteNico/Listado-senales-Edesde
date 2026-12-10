@@ -1,0 +1,127 @@
+﻿LISTADO DE SEÑALES
+==================
+
+Cómo se usa
+-----------
+1. Abrí ListadoSenales.exe (doble clic).
+2. Tocá "Elegir archivos…" y elegí el tablero de interconexión.
+   (Para los esquemas funcionales, ver más abajo "ESQUEMAS FUNCIONALES".)
+   - Excel: tarda un segundo.
+   - PDF: tarda 1 a 3 minutos (lee cada hoja). Al lado del PDF deja
+     <tablero>_leido_del_PDF.xlsx con lo que leyó, para revisarlo.
+3. Revisá el listado en la ventana: cada campo aparece en una fila azul con su nombre tal cual el tablero,
+   su rango de offsets y su código SCADA, y abajo sus señales.
+   Las filas en amarillo hay que revisarlas (la columna OBSERVACIONES dice por qué):
+   - señal nueva (no está en reglas.xlsx): nombre armado del texto y función por sus palabras
+   - equipo repetido en el campo (ej. seccionador de barra A y B): se separó en _1, _2...
+   - campo sin nivel de tensión: completar a mano
+   También se avisa cuando el nivel se tomó del campo anterior y qué hojas del Excel se leyeron.
+4. Si falta una señal: elegí en la tabla la señal de abajo de la cual va (o la fila azul del campo)
+   y tocá "+ Agregar" (o doble clic). Escribís el texto como en el tablero y el programa
+   completa función, TAG, offset y SCADA (se pueden cambiar a mano). Las agregadas quedan en verde.
+   Para sacar una: elegila y tocá "Quitar". En los dos casos los offsets se corren solos.
+   Lo agregado, quitado o renombrado queda guardado al lado del tablero (<tablero>_cambios.json) y se
+   vuelve a aplicar solo cuando abrís ese tablero de nuevo. "Descartar" vuelve al tablero tal cual.
+   Si el PDF leyó mal el nombre de un campo: elegilo y tocá "Renombrar campo".
+5. Tocá "Guardar listado".
+
+Agregar o sacar señales en el listado guardado
+----------------------------------------------
+OFFSET y SCADA son fórmulas: en la hoja LISTADO hacé clic derecho en una fila del campo ->
+Insertar -> Filas de la tabla arriba, y completá CAMPO, FUNCIÓN, TAG y la señal. El offset y el
+SCADA se calculan solos y se renumeran los campos que siguen. Para sacar una: Eliminar -> Filas de la tabla.
+En la hoja CAMPOS están el código SCADA y el nivel de cada campo, el offset inicial y el salto.
+La hoja "CÓMO AGREGAR" del listado lo explica paso a paso.
+Para pegar en el RTAC: copiar TAG y OFFSET y pegar con "Pegar valores".
+
+Estado doble (abierto/cerrado, local/remoto...): 2 filas con 2 offsets seguidos, como el listado de EPEN.
+La 1ª lleva el TAG y el SCADA; la 2ª solo su offset y su texto. El comando usa el offset de la 1ª.
+
+Hojas del listado
+-----------------
+LISTADO: las señales.  CAMPOS: código SCADA y nivel de cada campo (en amarillo los niveles que no salieron
+del nombre del campo: revisarlos y corregirlos ahí).  CONTROL: por campo, cuántas señales se leyeron del
+tablero y cuántas quedaron en el listado ("FALTAN EN EL LISTADO" tiene que dar 0), y cuántas por hoja del PDF.
+
+Columnas: ITEM | NIVEL | CAMPO | FUNCIÓN | ENTRADA / SALIDA | TAG | OFFSET | SCADA | SEÑAL EN TABLERO (ORIGINAL) | OBSERVACIONES
+ENTRADA / SALIDA: COMANDO (incluye positivo de comando) = SALIDA (DO); ALARMAS y SEÑALIZACION = ENTRADA (DI); MEDICION = ENTRADA (AI); comando con CONSIGNA / SETPOINT = SALIDA (AO).
+
+ESQUEMAS FUNCIONALES (PDF de AutoCAD, ej. ET-LP-0205-...-EF-1007)
+--------------------------------------------------------------------
+1. "Elegir archivos…" (o Ctrl+O) y elegí TODOS los PDF funcionales de la estación juntos
+   (Ctrl + clic). Conviene que estén solos en una carpeta: ahí se guarda todo lo que sale.
+2. El programa pregunta qué listado armar:
+   - RTAC: lo que se usó en E.T. Alvear.
+       Señales_RTAC_<ET>.xlsx   hojas LEEME, REVISAR, CAMPOS, Módulos RTAC, DI y DO por nivel, DNP y las
+                                hojas verdes para pegar en el RTAC (Inputs, IO Controls, Puntos módulos)
+       MAPEO_DI_HMI_y_DPS_<ET>.txt, MAPEO_DI_DNP_<ET>.txt, MAPEO_DO_<ET>.txt  (para pegar en el RTAC)
+       CAMPOS_RTAC.xlsx         nombres de campo para corregir
+     NOMBRE RTAC = Campo_kV_Señal. Offset: mismo campo +1, campo nuevo = último + 11 (el inicial se
+     cambia arriba, en "Offset inicial", y "Aplicar").
+     DNP: cada equipo tiene UN punto BO (..._Interruptor_Abrir_Cerrar / ..._TAP_Subir_Bajar) con el
+     mismo offset que su DI "Abierto" / "CBC Límite Inferior". operTrip = abrir/subir, operClose = cerrar/bajar.
+   - Normalizado: el listado de siempre (tags y SCADA según reglas.xlsx), con las señales del funcional.
+     Las reservas no van. Se puede agregar / quitar / corregir igual que con un tablero.
+3. La primera vez tarda unos minutos (lee con OCR las hojas de ENTRADAS / SALIDAS DIGITALES:
+   ahí los textos están dibujados; con los 3 funcionales de Alvear, unos 2-3 minutos). Abajo en la ventana
+   se ve la hoja que va leyendo, el porcentaje, cuánto falta y el tiempo que lleva.
+   Las veces siguientes con los mismos PDF tarda segundos.
+   Si algo falla o parece trabado: al lado de los PDF queda ListadoSenales_log.txt con lo que fue
+   haciendo y el error; mandá ese archivo.
+   Al lado de los PDF deja LECTURA_FUNCIONALES.xlsx con todo lo leído.
+   Antes de empezar hace una lectura de prueba: si el lector de texto (Tesseract) no anda en la PC,
+   lo avisa con el motivo en vez de armar un listado sin campos. Funciona aunque la carpeta o el
+   usuario de Windows tengan ñ o tildes (copia los idiomas a C:\ProgramData\ListadoSenales).
+4. Cómo lee: MANDAN las hojas de detalle (ENTRADAS / SALIDAS DIGITALES), que son el cableado real.
+   La hoja resumen (LISTADO / DETALLE MODULOS, con A2.3, A1.4...) se usa para corregir el OCR y como
+   control. EMPEZÁ POR LA HOJA REVISAR: un renglón por problema (no por canal), primero los que hay que
+   DECIDIR (el plano se contradice, falta algo para el RTAC) y después los que hay que MIRAR, con dónde está
+   (funcional, módulo, canales, hoja del PDF) y qué hizo el programa. También controla cada equipo:
+   Apertura sin Cierre, estado doble sin par, BO sin DI "Abierto", módulos con canales de más o de menos,
+   señales repetidas. En las hojas DI/DO esos canales quedan en amarillo con la OBSERVACIÓN.
+   En amarillo va solo lo que hay que mirar de verdad (un renglón por módulo si el módulo entero no cuadra).
+   Las diferencias del plano donde el detalle es claro (la hoja resumen copiada de otro módulo, un
+   código distinto en el resumen) quedan como "Nota:" en OBSERVACIÓN, sin pintar, y al final de
+   REVISAR como 3 - INFO: no hace falta tocarlas.
+   Hojas verdes (para pegar en el RTAC):
+     RTAC Inputs (pegar)       Virtual Tag List, grilla Inputs: SPS de cada entrada y al final los DPS
+     RTAC IO Controls (pegar)  grilla I/O Controls: 4 filas por comando (status, operSet, operClear, operPulse)
+     Puntos módulos (pegar)    nombres de los puntos de cada módulo EtherCAT, en orden de canal
+   En los tags las abreviaturas van enteras (Secci. / Seccio -> Seccionador); SEÑAL (PLANO) queda tal cual.
+5. NOMBRES DE CAMPO (modo RTAC): salen del encabezado del interruptor o celda en el plano
+   (ej. "CELDA A04 (BANCO DE CAPACITORES)" -> Banco de Capacitores; "TRAFO 2" -> TR2).
+   Para cambiarlos: abrí CAMPOS_RTAC.xlsx, corregí la columna verde "NOMBRE A USAR", guardá,
+   y en el programa tocá "Volver a generar". Se rehace todo (nombres, DNP y .txt).
+   El botón "Corregir en CAMPOS_RTAC" (arriba de la tabla) abre ese archivo.
+   El programa no pisa CAMPOS_RTAC.xlsx: si querés que lo arme de cero, borralo.
+6. En la ventana:
+   - Arriba, en las tarjetas: cuántas señales, campos, filas para revisar (ámbar si hay, verde si no) y offsets.
+   - "Buscar" filtra la tabla por nombre, señal o módulo (ej. "35201", "puerta", "A2.3"). Esc la limpia.
+   - "Solo para revisar" deja solo las filas en amarillo. Al hacer clic en una, abajo de la tabla se lee
+     por qué está en amarillo.
+   - "Abrir Excel" abre el listado recién hecho; "Abrir carpeta", la carpeta de los PDF.
+   - "✓ Está bien" (modo RTAC): elegí una o varias filas amarillas (Ctrl / Shift, o la fila azul del campo
+     para todas las suyas) y dejan de estar en amarillo. Tocarlo de nuevo sobre filas ya marcadas las desmarca.
+   - "Editar nombre" (o doble clic en la fila): cambiás la parte de la señal del NOMBRE RTAC (el campo se
+     cambia en "Nombres de campo"). La fila queda revisada y el DNP, los DPS y los .txt usan el nombre nuevo.
+     "Volver al automático" deshace.
+   Todo eso se guarda en AJUSTES_RTAC.json, al lado de los PDF: si volvés a generar o abrís otro día, sigue
+   igual. En el Excel esas filas quedan en verde con "revisado a mano" y en REVISAR como 3 - INFO.
+   Borrar AJUSTES_RTAC.json = volver todo a como lo arma el programa.
+
+Reglas (reglas.xlsx)
+--------------------
+reglas.xlsx tiene que quedar en la misma carpeta que ListadoSenales.exe.
+Ahí se cambian, sin reinstalar nada:
+  - el offset inicial y el salto entre campos (hoja CONFIG)
+  - cómo se reconoce cada texto del tablero (hoja RECONOCIMIENTO)
+  - cómo se arma el TAG de cada señal (hoja SEÑALES)
+Después de cambiarlo, cerrá y volvé a abrir el programa.
+La hoja AYUDA explica cada columna.
+
+Primera vez
+-----------
+Si Windows muestra "Windows protegió su PC": Más información -> Ejecutar de todas formas.
+(Pasa porque el programa no está firmado digitalmente.)
+
+No borres ni muevas las carpetas "_internal" y "tesseract": el programa las necesita.
